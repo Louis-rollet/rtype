@@ -1,0 +1,43 @@
+--- a/CMakeLists.txt	2024-12-20 10:15:21.259634551 +0100
++++ b/CMakeLists.txt	2024-12-20 10:15:21.259634551 +0100
+@@ -22,26 +22,14 @@
+ 
+ # Extract project version from configure.ac
+ file(READ configure.ac CONFIGURE_AC_CONTENTS)
+-string(REGEX MATCH "AC_INIT\\(\\[libvorbis\\],\\[([0-9]*).([0-9]*).([0-9]*)" DUMMY ${CONFIGURE_AC_CONTENTS})
+-set(PROJECT_VERSION_MAJOR ${CMAKE_MATCH_1})
+-set(PROJECT_VERSION_MINOR ${CMAKE_MATCH_2})
+-set(PROJECT_VERSION_PATCH ${CMAKE_MATCH_3})
++set(PROJECT_VERSION_MAJOR 1)
++set(PROJECT_VERSION_MINOR 3)
++set(PROJECT_VERSION_PATCH 7)
+ set(PROJECT_VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH})
+ 
+ # Helper function to get version-info
+ function(get_version_info result current_var_name age_var_name revision_var_name)
+-    string(REGEX MATCH "${current_var_name}=([0-9]*)" DUMMY ${CONFIGURE_AC_CONTENTS})
+-    set(VERSION_INFO_CURRENT ${CMAKE_MATCH_1})
+-
+-    string(REGEX MATCH "${age_var_name}=([0-9]*)" DUMMY ${CONFIGURE_AC_CONTENTS})
+-    set(VERSION_INFO_AGE ${CMAKE_MATCH_1})
+-
+-    string(REGEX MATCH "${revision_var_name}=([0-9]*)" DUMMY ${CONFIGURE_AC_CONTENTS})
+-    set(VERSION_INFO_REVISION ${CMAKE_MATCH_1})
+-
+-    math(EXPR VERSION_INFO_CURRENT_MINUS_AGE "${VERSION_INFO_CURRENT} - ${VERSION_INFO_AGE}")
+-
+-    set(${result} "${VERSION_INFO_CURRENT_MINUS_AGE}.${VERSION_INFO_AGE}.${VERSION_INFO_REVISION}" PARENT_SCOPE)
++    set(${result} "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}" PARENT_SCOPE)
+ endfunction()
+ 
+ # Helper function to configure pkg-config files
+@@ -61,9 +49,6 @@
+ 
+ check_library_exists(m floor "" HAVE_LIBM)
+ 
+-# Find ogg dependency
+-find_package(Ogg REQUIRED)
+-
+ add_subdirectory(lib)
+ 
+ configure_pkg_config_file(vorbis.pc.in)

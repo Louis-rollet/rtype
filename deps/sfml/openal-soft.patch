@@ -1,0 +1,73 @@
+--- a/CMakeLists.txt	2024-11-28 04:21:16.000000000 +0100
++++ b/CMakeLists.txt	2024-12-17 11:22:10.288275187 +0100
+@@ -238,8 +238,9 @@
+     if(HAVE_PERMISSIVE_SWITCH)
+         set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:/permissive->)
+     endif()
+-    set(C_FLAGS ${C_FLAGS} /W4 /w14640 /wd4065 /wd4127 /wd4268 /wd4324 /wd5030 /wd5051
+-        $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
++    #set(C_FLAGS ${C_FLAGS} /W4 /w14640 /wd4065 /wd4127 /wd4268 /wd4324 /wd5030 /wd5051
++    #    $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
++    set(C_FLAGS ${C_FLAGS} /W0)
+ 
+     if(NOT DXSDK_DIR)
+         string(REGEX REPLACE "\\\\" "/" DXSDK_DIR "$ENV{DXSDK_DIR}")
+@@ -263,24 +264,25 @@
+         endforeach(flag_var)
+     endif()
+ else()
+-    set(C_FLAGS ${C_FLAGS} -Winline -Wunused -Wall -Wextra -Wshadow -Wconversion -Wcast-align
+-        -Wpedantic
+-        $<$<COMPILE_LANGUAGE:CXX>:-Wold-style-cast -Wnon-virtual-dtor -Woverloaded-virtual>)
+-
+-    check_cxx_compiler_flag(-Wno-c++20-attribute-extensions HAVE_WNO_CXX20_ATTR_EXT)
+-    if(HAVE_WNO_CXX20_ATTR_EXT)
+-        set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:-Wno-c++20-attribute-extensions>)
+-    else()
+-        check_cxx_compiler_flag(-Wno-c++20-extensions HAVE_WNO_CXX20_EXT)
+-        if(HAVE_WNO_CXX20_EXT)
+-            set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:-Wno-c++20-extensions>)
+-        endif()
+-    endif()
+-
+-    check_cxx_compiler_flag(-Wno-interference-size HAVE_WNO_INTERFERENCE_SIZE)
+-    if(HAVE_WNO_INTERFERENCE_SIZE)
+-        set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:-Wno-interference-size>)
+-    endif()
++    #set(C_FLAGS ${C_FLAGS} -Winline -Wunused -Wall -Wextra -Wshadow -Wconversion -Wcast-align
++    #    -Wpedantic
++    #    $<$<COMPILE_LANGUAGE:CXX>:-Wold-style-cast -Wnon-virtual-dtor -Woverloaded-virtual>)
++    set(C_FLAGS ${C_FLAGS} -w)
++
++    #check_cxx_compiler_flag(-Wno-c++20-attribute-extensions HAVE_WNO_CXX20_ATTR_EXT)
++    #if(HAVE_WNO_CXX20_ATTR_EXT)
++    #    set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:-Wno-c++20-attribute-extensions>)
++    #else()
++    #    check_cxx_compiler_flag(-Wno-c++20-extensions HAVE_WNO_CXX20_EXT)
++    #    if(HAVE_WNO_CXX20_EXT)
++    #        set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:-Wno-c++20-extensions>)
++    #    endif()
++    #endif()
++    #
++    #check_cxx_compiler_flag(-Wno-interference-size HAVE_WNO_INTERFERENCE_SIZE)
++    #if(HAVE_WNO_INTERFERENCE_SIZE)
++    #    set(C_FLAGS ${C_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:-Wno-interference-size>)
++    #endif()
+ 
+     if(ALSOFT_WERROR)
+         set(C_FLAGS ${C_FLAGS} -Werror)
+@@ -288,10 +290,10 @@
+         set(C_FLAGS ${C_FLAGS} -Werror=undef)
+     endif()
+ 
+-    check_c_compiler_flag(-fno-math-errno HAVE_FNO_MATH_ERRNO)
+-    if(HAVE_FNO_MATH_ERRNO)
+-        set(C_FLAGS ${C_FLAGS} -fno-math-errno)
+-    endif()
++    #check_c_compiler_flag(-fno-math-errno HAVE_FNO_MATH_ERRNO)
++    #if(HAVE_FNO_MATH_ERRNO)
++    #    set(C_FLAGS ${C_FLAGS} -fno-math-errno)
++    #endif()
+ 
+     option(ALSOFT_STATIC_LIBGCC "Force -static-libgcc for static GCC runtimes" OFF)
+     if(ALSOFT_STATIC_LIBGCC)

@@ -1,0 +1,8 @@
+--- a/lib/CMakeLists.txt	2024-12-21 16:21:18.626427027 +0100
++++ b/lib/CMakeLists.txt	2024-12-21 16:21:25.843295643 +0100
+@@ -161,3 +161,5 @@
+     )
+     target_link_libraries(vorbis ${OGG_LIBRARIES})
+ endif()
++
++export(TARGETS vorbis vorbisenc vorbisfile FILE VorbisTargets.cmake)

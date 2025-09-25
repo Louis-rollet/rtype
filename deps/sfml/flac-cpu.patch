@@ -1,0 +1,12 @@
+--- a/src/libFLAC/cpu.c	2024-12-21 19:03:03.417028395 +0100
++++ b/src/libFLAC/cpu.c	2024-12-21 23:44:37.369123164 +0100
+@@ -45,6 +45,9 @@
+ #include <cpuid.h> /* for __get_cpuid() and __get_cpuid_max() */
+ #endif
+ 
++#ifndef NDEBUG
++#define NDEBUG
++#endif
+ #ifndef NDEBUG
+ #include <stdio.h>
+ #define dfprintf fprintf

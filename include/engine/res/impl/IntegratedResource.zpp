@@ -1,0 +1,71 @@
+#if !defined(DEBUG)
+    #include "bboc/engine/res/IResource.hpp"
+
+    #include "bboc/engine/util/Preprocessor.hpp"
+    
+    #define INCBIN_STYLE  INCBIN_STYLE_SNAKE
+    #define INCBIN_PREFIX BBOC_RESOURCE_
+
+    #include <incbin.h>
+
+    #include <string>
+
+    #include <cstddef>
+
+    namespace BBOC {
+        class Resource : public IResource {
+        public:
+            Resource(std::string path, const void *data, std::size_t size) :
+                _path(std::move(path)), _data(data), _size(size) {}
+
+            const std::string & path() const { return this->_path; }
+            const void * data() const { return this->_data; }
+            std::size_t size() const { return this->_size; }
+            
+        private:
+            std::string _path;
+            const void *_data;
+            std::size_t _size;
+        };
+    }
+
+    #if defined(__GNUC__) || defined(__clang__)
+        #define BBOC_RESOURCE_SECTION_BEGIN \
+            asm(".pushsection .data")
+        #define BBOC_RESOURCE_SECTION_END \
+            asm(".popsection")
+    #elif defined(_MSC_VER)
+        #define BBOC_RESOURCE_SECTION_BEGIN \
+            __pragma(section(".data", read, write)); \
+            __pragma(comment(linker, "/SECTION:.data,RWE")); \
+            __pragma(data_seg(push, ".data"))
+        #define BBOC_RESOURCE_SECTION_END \
+            __pragma(data_seg(pop))
+    #else
+        #error Compiler not supported
+    #endif
+    
+    #define BBOC_SCOPED_RESOURCE(OBJECT_NAME, RESOURCE_NAME, RESOURCE_PATH) \
+        \
+        INCBIN(BBOC_CONCAT(SCOPED_ ## RESOURCE_NAME ## _, __LINE__), RESOURCE_PATH); \
+        \
+        BBOC_RESOURCE_SECTION_BEGIN; \
+        BBOC::Resource OBJECT_NAME( \
+            RESOURCE_PATH, \
+            BBOC_CONCAT(BBOC_CONCAT(BBOC_RESOURCE_SCOPED_ ## RESOURCE_NAME ## _, __LINE__), _data), \
+            BBOC_CONCAT(BBOC_CONCAT(BBOC_RESOURCE_SCOPED_ ## RESOURCE_NAME ## _, __LINE__), _size) \
+        ); \
+        BBOC_RESOURCE_SECTION_END
+
+    #define BBOC_RESOURCE(CLASS_NAME, RESOURCE_NAME, RESOURCE_PATH) \
+        \
+        INCBIN(RESOURCE_NAME, RESOURCE_PATH); \
+        \
+        BBOC_RESOURCE_SECTION_BEGIN; \
+        BBOC::Resource CLASS_NAME::RESOURCE_NAME( \
+            RESOURCE_PATH, \
+            BBOC_RESOURCE_ ## RESOURCE_NAME ## _data, \
+            BBOC_RESOURCE_ ## RESOURCE_NAME ## _size \
+        ); \
+        BBOC_RESOURCE_SECTION_END
+#endif

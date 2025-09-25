@@ -1,0 +1,68 @@
+--- a/CMakeLists.txt	2025-01-03 19:27:38.256044014 +0100
++++ b/CMakeLists.txt	2025-01-03 19:28:00.623300120 +0100
+@@ -44,16 +44,12 @@
+ 
+ set(CMAKE_CXX_STANDARD 20)
+ 
+-if (REFLECTCPP_BUILD_SHARED)
+-    add_library(reflectcpp SHARED)
+-else()
+-    add_library(reflectcpp STATIC)
+-endif()
++add_library(reflectcpp STATIC)
+ 
+ if (MSVC)
+-    target_compile_options(reflectcpp PRIVATE $<$<CONFIG:Debug>:-Wall>)
++    target_compile_options(reflectcpp PRIVATE /W0)
+ else()
+-    target_compile_options(reflectcpp PRIVATE $<$<CONFIG:Debug>:-Wall -Wextra>)
++    target_compile_options(reflectcpp PRIVATE -w)
+ endif()
+ 
+ target_compile_features(reflectcpp PUBLIC cxx_std_20)
+@@ -63,13 +59,13 @@
+ )
+ 
+ target_include_directories(
+-    reflectcpp PUBLIC
++    reflectcpp SYSTEM PUBLIC
+     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+     $<INSTALL_INTERFACE:include>)
+ 
+ if (REFLECTCPP_USE_BUNDLED_DEPENDENCIES)
+     target_include_directories(
+-        reflectcpp PUBLIC
++        reflectcpp SYSTEM PUBLIC
+         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/rfl/thirdparty>)
+ else ()
+     find_package(ctre CONFIG REQUIRED)
+@@ -87,7 +83,7 @@
+         set_source_files_properties(src/yyjson.c PROPERTIES LANGUAGE CXX)
+ 
+         target_include_directories(
+-            reflectcpp PUBLIC
++            reflectcpp SYSTEM PUBLIC
+             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/rfl/thirdparty>)
+     else ()
+         find_package(yyjson CONFIG REQUIRED)
+@@ -99,8 +95,7 @@
+     list(APPEND REFLECT_CPP_SOURCES
+         src/reflectcpp_bson.cpp
+     )
+-    find_package(bson-1.0 CONFIG REQUIRED)
+-    target_link_libraries(reflectcpp PRIVATE $<IF:$<TARGET_EXISTS:mongo::bson_static>,mongo::bson_static,mongo::bson_shared>)
++    target_link_libraries(reflectcpp PRIVATE bson_static)
+ endif ()
+ 
+ if (REFLECTCPP_CBOR)
+@@ -120,8 +115,8 @@
+     list(APPEND REFLECT_CPP_SOURCES
+         src/reflectcpp_flexbuf.cpp
+     )
+-    find_package(flatbuffers CONFIG REQUIRED)
+-    target_link_libraries(reflectcpp INTERFACE flatbuffers::flatbuffers)
++    target_link_libraries(reflectcpp INTERFACE flatbuffers)
++    target_include_directories(reflectcpp SYSTEM PRIVATE ${flatbuffers_SOURCE_DIR}/include)
+ endif ()
+ 
+ if (REFLECTCPP_MSGPACK)

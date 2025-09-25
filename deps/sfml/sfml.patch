@@ -1,0 +1,19 @@
+index a302f23..a2c7a53 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,15 @@
+ cmake_minimum_required(VERSION 3.7.2)
+ 
++set(SFML_BUILD_EXAMPLES FALSE)
++set(SFML_BUILD_TEST_SUITE FALSE)
++set(SFML_BUILD_DOC FALSE)
++set(SFML_BUILD_AUDIO TRUE)
++set(SFML_BUILD_NETWORK FALSE)
++set(SFML_BUILD_GRAPHICS TRUE)
++set(SFML_BUILD_WINDOW TRUE)
++set(SFML_BUILD_SYSTEM FALSE)
++set(SFML_USE_STATIC_STD_LIBS TRUE)
++
+ # customize the compiler options CMake uses to initialize variables with
+ set(CMAKE_USER_MAKE_RULES_OVERRIDE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptionsOverride.cmake")
+ 

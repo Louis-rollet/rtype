@@ -1,0 +1,15 @@
+--- a/CMakeLists.txt    2024-12-22 15:43:41.608469597 +0100
++++ b/CMakeLists.txt	2024-12-31 11:29:51.751092316 +0100
+@@ -171,9 +171,8 @@
+     $<$<BOOL:${ENABLE_WERROR}>:-Werror>
+     $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<BOOL:${HAVE_WEFFCXX_FLAG}>>:-Weffc++>
+-    $<$<AND:$<COMPILE_LANGUAGE:C>,$<BOOL:${HAVE_DECL_AFTER_STMT_FLAG}>>:-Wdeclaration-after-statement>)
++    $<$<AND:$<COMPILE_LANGUAGE:C>,$<BOOL:${HAVE_DECL_AFTER_STMT_FLAG}>>:-Wdeclaration-after-statement>
++    $<$<AND:$<COMPILE_LANGUAGE:C>,$<NOT:$<BOOL:${MSVC}>>>:-Wno-calloc-transposed-args>
++    $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<BOOL:${MSVC}>>>:-Wno-maybe-uninitialized>)
+ 
+-if(WITH_FORTIFY_SOURCE AND HAVE_LIBSSP)
+-  add_definitions(-D_FORTIFY_SOURCE=2)
+-endif()
+ 
+ if(HAVE_STACK_PROTECTOR_FLAG AND HAVE_LIBSSP)

@@ -1,0 +1,53 @@
+#if defined(DEBUG)
+    #include "bboc/engine/res/IResource.hpp"
+    #include "bboc/engine/res/ResourceException.hpp"
+
+    #include <string>
+    #include <vector>
+    #include <filesystem>
+    #include <fstream>
+    #include <format>
+
+    #include <cstdint>
+    #include <cstddef>
+
+namespace BBOC {
+    class Resource : public IResource {
+    public:
+        Resource(const std::string &path) {
+            std::filesystem::path realPath(BBOC_RESOURCE_PATH);
+            realPath /= path;
+            this->_path = realPath.string();
+
+            std::ifstream resourceStream;
+            resourceStream.exceptions(std::ios::failbit | std::ios::badbit);
+
+            try {
+                resourceStream.open(realPath, std::ifstream::ate | std::ifstream::binary);
+            } catch (const std::ios_base::failure &) {
+                throw ResourceException(std::format("Failed to open resource file: '{}'", realPath.string()));
+            }
+
+            std::size_t resourceSize = resourceStream.tellg();
+
+            this->_data.resize(resourceSize);
+            resourceStream.seekg(0);
+            resourceStream.read(reinterpret_cast<std::ifstream::char_type *>(this->_data.data()), resourceSize);
+        }
+
+        const std::string & path() const { return this->_path; }
+        const void * data() const { return this->_data.data(); }
+        std::size_t size() const { return this->_data.size(); }
+
+    private:
+        std::string _path;
+        std::vector<std::uint8_t> _data;
+    };
+};
+
+    #define BBOC_SCOPED_RESOURCE(OBJECT_NAME, RESOURCE_NAME, RESOURCE_PATH) \
+        BBOC::Resource OBJECT_NAME(RESOURCE_PATH)
+
+    #define BBOC_RESOURCE(CLASS_NAME, RESOURCE_NAME, RESOURCE_PATH) \
+        BBOC::Resource CLASS_NAME::RESOURCE_NAME(RESOURCE_PATH)
+#endif
